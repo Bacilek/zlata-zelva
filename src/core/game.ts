@@ -695,7 +695,8 @@ export class Game {
   private drain(dt: number): void {
     let left = 0;
     this.chains.forEach((c, i) => {
-      for (const b of c.balls) b.s += 1100 * dt;
+      const speed = Math.max(1100, this.paths[i].length / 1.6);
+      for (const b of c.balls) b.s += speed * dt;
       c.balls = c.balls.filter((b) => b.s < this.paths[i].length);
       left += c.balls.filter((b) => b.s > 0).length;
     });
@@ -708,7 +709,7 @@ export class Game {
   /** Bonus za rychlé dohrání. */
   timeBonus(): number {
     if (this.state !== 'won' || this.time > this.level.aceTime || this.boss || this.opts.timeLimit) return 0;
-    return Math.round((this.level.aceTime - this.time) * 10) * 10 + 1000;
+    return Math.round(this.level.aceTime - this.time) * 50 + 1000;
   }
 
   private emit(e: GameEvent): void {

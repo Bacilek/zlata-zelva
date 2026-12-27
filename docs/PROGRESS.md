@@ -23,3 +23,8 @@ Rychlý bot dohraje vše; pomalý (1,7 s na tah) skoro vše. Skutečnou obtížn
 
 ## Cyklus 12 – vzhled a drobnosti
 Nové kulisy, tunel pod perlami, ukazatel vlny nahoře, mety ve Výzvách, čas v Souboji strážců, oprava přepisu „Pokračovat“, offline režim.
+
+## Cyklus 13 – kontrola celého průchodu
+Ověřeno v prohlížeči: výhra, další level, prohry, záchytný bod, pauza, nastavení, výzva, 60 fps, nasazená stránka.
+Opraveno: pomalý pád řetězu do propasti, chyba offline cache, příliš vysoký bonus za rychlost.
+Neověřeno: poslech zvuků a hudby, hraní skutečným člověkem.

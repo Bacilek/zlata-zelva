@@ -17,3 +17,11 @@ Každý cyklus: cíl → implementace → kontrola (testy, build, hraní) → op
 | 10 | Oblasti 2–6, ověření botem |
 | 11 | Další režimy a nové schopnosti |
 | 12+ | Ladění, přístupnost, offline, chyby |
+
+## Stav
+Cykly 0–12 hotové. Proti původnímu plánu chybí editor levelů (dráhy se skládají z tvarů v
+`src/levels/` a hlídají je testy) a levely jsou v TypeScriptu, ne v JSON.
+
+## Čeká na zpětnou vazbu od hráčky
+Rychlost a délka levelů, obtížnost bossů, velikost perel, hlasitost a charakter hudby,
+jestli zapnout Klidný režim, co jí oproti oblíbeným hrám chybí.

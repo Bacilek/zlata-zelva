@@ -11,7 +11,7 @@ if (import.meta.env.PROD && 'serviceWorker' in navigator) {
     void navigator.serviceWorker.ready.then(async () => {
       const cache = await caches.open('zlata-zelva');
       const urls = performance.getEntriesByType('resource').map((r) => r.name).filter((u) => u.startsWith(location.origin));
-      await cache.addAll([location.href, ...urls]);
+      await cache.addAll([...new Set([location.href, ...urls])]);
     });
   });
 }
