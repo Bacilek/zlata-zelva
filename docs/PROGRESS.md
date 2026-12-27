@@ -8,3 +8,11 @@ Hladká dráha s tunely, řetěz s tlačením zadního úseku, přitahováním a
 
 ## Cykly 2 a 3 – střelba a game loop
 Střely, trojice, komba, série, průstřel, ukazatel cíle, výhra a prohra, power-upy, mince, základ bossů.
+
+## Cyklus 4 – grafika
+Perly se symboly, želva, vír, koryto, tunely, efekty, HUD.
+Kontrola v headless prohlížeči: hra běží, konzole bez chyb (doplněna ikonka).
+
+## Cykly 6 a 7 – levely, menu, ukládání, zvuk
+66 levelů v 6 oblastech, mapa, režimy, nastavení se zálohou, syntetizované zvuky a hudba.
+Automatická kontrola drah všech levelů.
