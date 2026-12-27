@@ -16,3 +16,7 @@ Kontrola v headless prohlížeči: hra běží, konzole bez chyb (doplněna ikon
 ## Cykly 6 a 7 – levely, menu, ukládání, zvuk
 66 levelů v 6 oblastech, mapa, režimy, nastavení se zálohou, syntetizované zvuky a hudba.
 Automatická kontrola drah všech levelů.
+
+## Cyklus 10 – obtížnost
+Automatický hráč (`npm run balance`, BOT_DELAY nastaví tempo). Prodlouženy levely, posíleni bossové, zmírněna Železná želva.
+Rychlý bot dohraje vše; pomalý (1,7 s na tah) skoro vše. Skutečnou obtížnost ukáže až babička.

@@ -112,7 +112,7 @@ function make(zone: number, i: number): LevelDef {
   }
   const colors = Math.min(6, zone < 1 ? (i < 2 ? 3 : 4) : zone < 3 ? (i < 5 ? 4 : 5) : zone < 5 ? 5 : i < 5 ? 5 : 6);
   const two = paths.length > 1;
-  const target = Math.round((550 + n * 22) / 50) * 50;
+  const target = Math.round((900 + n * 22) / 50) * 50;
   return {
     id: `${zone + 1}-${i + 1}`,
     name: `${base.name} ${SUFFIX[(i + zone * 3) % SUFFIX.length]}`,
@@ -129,12 +129,12 @@ function make(zone: number, i: number): LevelDef {
 
 const BOSSES: [string, number, number, number][] = [
   // jméno, životy, štíty, rozkyv
-  ['Krab Klepetáč', 8, 0, 220],
-  ['Úhoř Blesk', 10, 1, 300],
-  ['Medúza Mlha', 12, 2, 260],
-  ['Chobotnice Inkoustka', 14, 2, 330],
-  ['Ohnivý ďas', 16, 3, 340],
-  ['Strážce hlubin', 24, 3, 380],
+  ['Krab Klepetáč', 14, 0, 220],
+  ['Úhoř Blesk', 17, 1, 300],
+  ['Medúza Mlha', 20, 2, 260],
+  ['Chobotnice Inkoustka', 23, 2, 330],
+  ['Ohnivý ďas', 26, 3, 340],
+  ['Strážce hlubin', 30, 3, 380],
 ];
 
 function bossLevel(zone: number): LevelDef {
@@ -164,5 +164,5 @@ export const LEVELS: LevelDef[] = ZONES.flatMap((_, z) => [...Array.from({ lengt
 /** Deset těžkých levelů pro Železnou želvu. */
 export const IRON: LevelDef[] = Array.from({ length: 10 }, (_, i) => {
   const src = make(2 + (i % 4), (i * 3 + 4) % 10);
-  return { ...src, id: `Z-${i + 1}`, name: `Zkouška ${i + 1}`, colors: Math.min(6, src.colors + (i > 5 ? 1 : 0)), speed: src.speed * (1.1 + i * 0.02), target: 900 + i * 100, aceTime: 90 + i * 8 };
+  return { ...src, id: `Z-${i + 1}`, name: `Zkouška ${i + 1}`, colors: Math.min(6, src.colors + (i > 8 ? 1 : 0)), speed: src.speed * (1.05 + i * 0.01), target: 1100 + i * 90, aceTime: 90 + i * 8 };
 });
