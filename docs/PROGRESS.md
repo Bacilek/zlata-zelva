@@ -20,3 +20,6 @@ Automatická kontrola drah všech levelů.
 ## Cyklus 10 – obtížnost
 Automatický hráč (`npm run balance`, BOT_DELAY nastaví tempo). Prodlouženy levely, posíleni bossové, zmírněna Železná želva.
 Rychlý bot dohraje vše; pomalý (1,7 s na tah) skoro vše. Skutečnou obtížnost ukáže až babička.
+
+## Cyklus 12 – vzhled a drobnosti
+Nové kulisy, tunel pod perlami, ukazatel vlny nahoře, mety ve Výzvách, čas v Souboji strážců, oprava přepisu „Pokračovat“, offline režim.

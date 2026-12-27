@@ -55,13 +55,14 @@ export class Renderer {
     this.shake = Math.max(0, this.shake - dt);
     g.save();
     if (this.shake > 0) g.translate((Math.random() - 0.5) * 8, (Math.random() - 0.5) * 8);
-    g.drawImage(this.bg, 0, 0);
+    g.drawImage(this.bg, 0, 0, W, H);
 
     game.paths.forEach((p) => {
       const end = p.posAt(p.length);
       drawAbyss(g, end.x, end.y, this.time, game.danger);
     });
 
+    g.drawImage(this.tunnels, 0, 0, W, H);
     game.chains.forEach((c, i) => {
       const path = game.paths[i];
       for (let k = c.balls.length - 1; k >= 0; k--) {
@@ -73,7 +74,6 @@ export class Renderer {
         if (b.power) drawPower(g, p.x, p.y, b.power, this.time, b.powerT < 3);
       }
     });
-    g.drawImage(this.tunnels, 0, 0);
 
     for (const coin of game.coins) this.drawFlower(coin.x, coin.y, coin.t);
     this.drawBossLayer();
@@ -216,11 +216,11 @@ export class Renderer {
     g.textAlign = 'left';
     g.fillText(hud.title, 16, 23);
     g.textAlign = 'right';
-    g.fillText(`Body ${(hud.baseScore + game.score).toLocaleString('cs-CZ')}`, W - 190, 23);
+    g.fillText(`Body ${(hud.baseScore + game.score).toLocaleString('cs-CZ')}`, W - 180, 23);
     if (hud.lives !== null) g.fillText(`Životy ${hud.lives}`, W - 82, 23);
 
-    const x = 470;
-    const w = 340;
+    const x = 420;
+    const w = 320;
     const bar = (value: number, color: string, label: string) => {
       g.fillStyle = '#10323f';
       g.fillRect(x, 10, w, 24);
@@ -243,13 +243,15 @@ export class Renderer {
 
     // krunýřová vlna
     const ready = game.wave >= CFG.waveNeed;
-    g.fillStyle = 'rgba(4,22,34,.72)';
-    g.fillRect(W - 210, H - 42, 200, 32);
-    g.fillStyle = ready ? '#59e0c8' : '#2b7a70';
-    g.fillRect(W - 206, H - 38, 192 * Math.min(1, game.wave / CFG.waveNeed), 24);
+    g.fillStyle = '#10323f';
+    g.fillRect(755, 10, 150, 24);
+    g.fillStyle = ready ? '#1fae97' : '#2b6a63';
+    g.fillRect(755, 10, 150 * Math.min(1, game.wave / CFG.waveNeed), 24);
+    g.strokeStyle = ready && Math.sin(this.time * 7) > 0 ? '#ffffff' : '#59a89c';
+    g.strokeRect(755, 10, 150, 24);
     g.fillStyle = '#fff';
     g.textAlign = 'center';
     g.font = 'bold 14px system-ui, sans-serif';
-    g.fillText(ready ? 'VLNA! (klávesa Q)' : 'Krunýřová vlna', W - 110, H - 25);
+    g.fillText(ready ? 'VLNA!  klávesa Q' : 'Krunýřová vlna', 830, 23);
   }
 }

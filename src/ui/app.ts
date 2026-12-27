@@ -17,8 +17,14 @@ const BOSS_INDEXES = ZONES.map((_, z) => z * PER_ZONE + 10);
 const fmt = (n: number) => n.toLocaleString('cs-CZ');
 const clock = (t: number) => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, '0')}`;
 
+/** Bodové mety výzvy: jedna, dvě a tři hvězdy. */
+const goals = (level: LevelDef) => [1, 1.6, 2.3].map((k) => Math.round((k * (1800 + level.zone * 300)) / 100) * 100);
+const stars = (level: LevelDef, score: number) => '★'.repeat(goals(level).filter((g) => score >= g).length);
+
 interface Run {
   mode: Mode;
+  /** Součet času v Souboji strážců. */
+  time?: number;
   level: number;
   lives: number;
   score: number;
@@ -136,7 +142,7 @@ export class App {
   private drawMenuBackdrop(t: number): void {
     this.backdrop ??= makeBackground({ ...LEVELS[0], id: 'menu', paths: [], shooter: { type: 'fixed', at: [[640, 360]] } }, []);
     const g = this.g;
-    g.drawImage(this.backdrop, 0, 0);
+    g.drawImage(this.backdrop, 0, 0, W, H);
     for (let i = 0; i < 40; i++) {
       const x = ((i * 36 + t * 30) % 1440) - 80;
       const y = 660 + Math.sin(x / 90) * 24;
@@ -181,7 +187,8 @@ export class App {
     this.acc = 0;
     this.paused = true;
     setMusic(level.zone);
-    if (run.mode === 'adventure') {
+    // přehrání staršího levelu nesmí přepsat rozehrané „Pokračovat“
+    if (run.mode === 'adventure' && run.level >= (this.save.run?.level ?? 0)) {
       this.save.run = { level: run.level, lives: run.lives, score: run.score };
       store(this.save);
     }
@@ -192,12 +199,13 @@ export class App {
         : level.shooter.type === 'slideX' || level.shooter.type === 'slideY'
           ? 'Želva se posouvá za myší a střílí na stranu, kde je kurzor.'
           : run.mode === 'challenge'
-            ? 'Máš tři minuty. Nasbírej co nejvíc bodů.'
+            ? `Máš tři minuty. Mety na hvězdy: ${goals(level).map(fmt).join(' / ')}`
             : 'Levé tlačítko střílí, pravé prohodí perlu.';
     this.show(
       el('h2', {}, level.boss ? level.boss.name : level.name),
       el('p', {}, ZONES[level.zone].name),
       el('p', {}, hint),
+      !level.boss && (run.mode === 'adventure' || run.mode === 'heroic') && el('p', {}, `Bonus za rychlost do ${clock(level.aceTime)}`),
       el('div', { className: 'row' }, button('Hrát', () => this.resume(), 'primary')),
     );
   }
@@ -241,7 +249,7 @@ export class App {
     if (run.mode === 'challenge') {
       if (game.state === 'won') this.record(`C${game.level.id}`, game.score, game.time);
       const best = this.save.best[`C${game.level.id}`]?.score ?? 0;
-      return this.summary(game.state === 'won' ? 'Čas vypršel' : 'Propast byla rychlejší', [`Body: ${fmt(game.score)}`, `Rekord: ${fmt(best)}`], 'Hrát znovu', () => this.begin({ ...run }));
+      return this.summary(game.state === 'won' ? 'Čas vypršel' : 'Propast byla rychlejší', [`Body: ${fmt(game.score)}  ${stars(game.level, game.score)}`, `Rekord: ${fmt(best)}`, `Mety: ${goals(game.level).map(fmt).join(' / ')}`], 'Hrát znovu', () => this.begin({ ...run }));
     }
 
     if (game.state === 'lost') {
@@ -283,8 +291,12 @@ export class App {
       this.save.run = next === null ? null : { level: next, lives: run.lives, score: run.score };
       store(this.save);
     }
+    run.time = (run.time ?? 0) + game.time;
+    if (run.mode === 'rush' && next === null) {
+      return this.summary('Všichni strážci poraženi!', [`Celkový čas: ${clock(run.time)}`, `Body: ${fmt(run.score)}`], 'Do nabídky', () => this.menu());
+    }
     if (next === null) {
-      run.score += run.mode === 'rush' ? 0 : run.lives * 50000;
+      run.score += run.lives * 50000;
       return this.summary('Poklad chrámu je tvůj!', [...lines, `Celkem: ${fmt(run.score)}`], 'Do nabídky', () => this.menu());
     }
     this.summary(game.level.boss ? 'Strážce poražen!' : 'Level hotový!', lines, 'Další level', () => this.begin({ ...run, level: next }));
@@ -352,7 +364,8 @@ export class App {
         const open = mode === 'heroic' || index <= u;
         const key = mode === 'challenge' ? `C${level.id}` : mode === 'heroic' ? `H${level.id}` : level.id;
         const best = this.save.best[key];
-        const b = button(level.boss ? '☠' : String(i + 1), () => this.begin({ mode, level: index, lives: 3, score: 0 }), best ? 'small done' : 'small', !open);
+        const mark = mode === 'challenge' && best ? stars(level, best.score) : '';
+        const b = button(level.boss ? '☠' : String(i + 1) + (mark ? ` ${mark}` : ''), () => this.begin({ mode, level: index, lives: 3, score: 0 }), best ? 'small done' : 'small', !open);
         b.title = `${level.name}${best ? ` – rekord ${fmt(best.score)}` : ''}`;
         return b;
       });

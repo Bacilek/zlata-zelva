@@ -1,0 +1,10 @@
+{
+  "name": "Zlatá želva: Chrám perel",
+  "short_name": "Zlatá želva",
+  "lang": "cs",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#03131c",
+  "theme_color": "#146064",
+  "icons": [{ "src": "./favicon.svg", "sizes": "any", "type": "image/svg+xml" }]
+}

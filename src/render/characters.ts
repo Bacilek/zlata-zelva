@@ -213,8 +213,15 @@ export function drawBoss(g: CanvasRenderingContext2D, kind: number, x: number, y
   }
   g.strokeStyle = '#1a0d12';
   g.lineWidth = 4;
+  // zamračené obočí
   g.beginPath();
-  g.arc(0, r * (hurt > 0 ? 0.55 : 0.2), r * 0.3, hurt > 0 ? 1.15 * Math.PI : 0.15 * Math.PI, hurt > 0 ? 1.85 * Math.PI : 0.85 * Math.PI);
+  for (const s of [-1, 1]) {
+    g.moveTo(s * r * 0.58, -r * 0.5);
+    g.lineTo(s * r * 0.12, -r * 0.34);
+  }
+  g.stroke();
+  g.beginPath();
+  g.arc(0, r * (0.55), r * 0.3, 1.15 * Math.PI, 1.85 * Math.PI);
   g.stroke();
   g.restore();
 }
