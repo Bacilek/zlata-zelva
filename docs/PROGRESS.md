@@ -28,3 +28,8 @@ Nové kulisy, tunel pod perlami, ukazatel vlny nahoře, mety ve Výzvách, čas 
 Ověřeno v prohlížeči: výhra, další level, prohry, záchytný bod, pauza, nastavení, výzva, 60 fps, nasazená stránka.
 Opraveno: pomalý pád řetězu do propasti, chyba offline cache, příliš vysoký bonus za rychlost.
 Neověřeno: poslech zvuků a hudby, hraní skutečným člověkem.
+
+## Cyklus 14: vzhled a dynamika (zpětná vazba)
+- Prostředí laguny nahradil chrám v džungli, nové masky strážců, želví idol, leštěné kameny s viditelným kutálením.
+- Rychlejší nájezd, střela, přitahování a řetěz (speedScale 1.1); kruhy výbuchů, stopa střely, cvakání, bubny.
+- Kontrola: 242 testů, build, bot (všechny levely dohratelné), screenshoty v bezokenním Chrome. Zvuk neověřen poslechem.

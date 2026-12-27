@@ -74,7 +74,9 @@ export function play(e: GameEvent): void {
   const now = ctx.currentTime;
   switch (e.type) {
     case 'shoot': tone(520, 0.12, { to: 180, vol: 0.3 }); hiss(0.07, 1800, 0.25); break;
-    case 'insert': tone(300, 0.07, { type: 'triangle', vol: 0.35 }); break;
+    case 'insert': tone(330, 0.06, { type: 'triangle', vol: 0.45 }); hiss(0.03, 2600, 0.5); break;
+    case 'clack': tone(190, 0.08, { type: 'triangle', vol: 0.5, to: 120 }); hiss(0.04, 1500, 0.55); break;
+    case 'roll': tone(150 + ((e.n ?? 0) % 3) * 22, 0.05, { type: 'triangle', vol: 0.25 }); hiss(0.025, 1200, 0.25); break;
     case 'swap': tone(660, 0.06, { vol: 0.2 }); tone(880, 0.06, { vol: 0.2, at: now + 0.05 }); break;
     case 'jump': tone(300, 0.2, { to: 700, vol: 0.3 }); break;
     case 'match':
@@ -84,7 +86,8 @@ export function play(e: GameEvent): void {
       lastMatch = now;
       tone(note(12 + matchCount * 2), 0.18, { type: 'triangle' });
       tone(note(19 + matchCount * 2), 0.14, { vol: 0.2, at: now + 0.04 });
-      hiss(0.12, 3200, 0.2);
+      hiss(0.12, 3200, 0.3);
+      tone(130, 0.14, { to: 55, vol: 0.45 });
       break;
     case 'combo': fanfare([12, 16, 19, 24].map((n) => n + Math.min(e.n ?? 2, 6)), 0.05); break;
     case 'gap': fanfare([19, 26, 31], 0.06, 'sine'); break;
@@ -117,7 +120,7 @@ export function setMusic(z: number): void {
 
 function schedule(): void {
   if (!ctx || zone < 0 || ctx.state !== 'running') return;
-  const step = 60 / (92 + zone * 5) / 2;
+  const step = 60 / (116 + zone * 5) / 2;
   if (nextTime < ctx.currentTime) nextTime = ctx.currentTime + 0.05;
   while (nextTime < ctx.currentTime + 0.25) {
     const bar = Math.floor(beat / 16) % 4;
@@ -131,8 +134,11 @@ function schedule(): void {
       tone(note(root + SCALE[m] + 24), 0.08, { at: nextTime, vol: 0.08, out: music });
     }
     if (i % 8 === 0) tone(note(root - 12), step * 7, { at: nextTime, type: 'triangle', vol: 0.3, out: music });
-    if (i % 4 === 2) hiss(0.06, 6000, 0.12, nextTime, music);
-    if (i % 8 === 0 || i % 16 === 11) tone(110, 0.18, { at: nextTime, to: 50, vol: 0.45, out: music });
+    // bubny, dřívka a chřestidlo
+    if (i % 2 === 1) hiss(0.04, 6500, i % 4 === 3 ? 0.14 : 0.08, nextTime, music);
+    if ([0, 3, 6, 8, 11].includes(i)) tone(120, 0.2, { at: nextTime, to: 52, vol: i % 8 === 0 ? 0.6 : 0.35, out: music });
+    if ([2, 7, 10, 13, 14].includes(i)) tone(i % 2 ? 250 : 200, 0.12, { at: nextTime, to: 140, type: 'triangle', vol: 0.25, out: music });
+    if (i === 4 || i === 12) tone(820, 0.05, { at: nextTime, vol: 0.18, out: music });
     nextTime += step;
     beat++;
   }

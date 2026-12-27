@@ -1,6 +1,6 @@
 # Design
 
-- Svět: zatopený chrám v teplé laguně: tyrkysová voda, písek, korály, bílý kámen, zlato.
+- Svět: vlastní kamenný chrám v džungli: dlažba, mech, listí, zlato. Hrdinkou je želví idol, strážci jsou oživlé masky.
 - Hrdinka: kamenná želva se zlatým krunýřem. Perlu nese v zobáku, další na zádech.
 - Cíl řetězu: propast, vír v kamenném věnci.
 - Perly: velké, lesklé, každá barva má i vlastní symbol.

@@ -4,18 +4,19 @@ import { spiral, snake, free, mirrorX, mirrorY, tunnelCrossings } from './shapes
 
 export interface Zone {
   name: string;
-  water: [string, string];
-  sand: string;
-  coral: string[];
+  ground: [string, string];
+  stone: string;
+  leaf: string[];
+  flower: string;
 }
 
 export const ZONES: Zone[] = [
-  { name: 'Korálová mělčina', water: ['#1fb5c4', '#0b6f8f'], sand: '#e8d29a', coral: ['#ff7a6b', '#ffb347', '#c86bd8'] },
-  { name: 'Mangrovové zátoky', water: ['#2f9c7a', '#0f4f45'], sand: '#c9b47a', coral: ['#7ac74f', '#d8c34a', '#4fae7a'] },
-  { name: 'Potopené nádvoří', water: ['#2d7fc1', '#123a6b'], sand: '#d6d0bd', coral: ['#f2f0e6', '#f0a6c0', '#8fd0e8'] },
-  { name: 'Perlové jeskyně', water: ['#5a55a8', '#201b4d'], sand: '#b9aed0', coral: ['#e7c6ff', '#8ef0e0', '#ff9ecf'] },
-  { name: 'Sopečný útes', water: ['#7a3b52', '#2a1220'], sand: '#8d6f64', coral: ['#ff5d3b', '#ffae2b', '#d9364f'] },
-  { name: 'Chrám hlubin', water: ['#14506b', '#04141f'], sand: '#9aa894', coral: ['#f7d154', '#6fe3b4', '#5ab0ff'] },
+  { name: 'Mechové nádvoří', ground: ['#6d7a3f', '#2b3a1c'], stone: '#c2b48c', leaf: ['#3f8f3a', '#63ab3c', '#2c6b34'], flower: '#ff6f59' },
+  { name: 'Liánová stezka', ground: ['#4d7a4a', '#14321f'], stone: '#b3ad86', leaf: ['#2f8a52', '#7cb53f', '#1d6140'], flower: '#ffd23f' },
+  { name: 'Zatopená svatyně', ground: ['#3f7d78', '#10343a'], stone: '#b9c0ac', leaf: ['#2f9a7a', '#59b58a', '#1f6b60'], flower: '#f6f1ff' },
+  { name: 'Jeskyně idolů', ground: ['#5c5378', '#1f1a30'], stone: '#a9a0b8', leaf: ['#4d7d6a', '#6b5f9a', '#3a5f66'], flower: '#c99bff' },
+  { name: 'Sopečný chrám', ground: ['#7a4632', '#27110c'], stone: '#a88a74', leaf: ['#8a6a24', '#a34a24', '#5c5a22'], flower: '#ff8a2a' },
+  { name: 'Zlatý vrchol', ground: ['#8a7438', '#2e230d'], stone: '#d9c382', leaf: ['#4f8f3a', '#c2a02c', '#2f6b3a'], flower: '#fff0a0' },
 ];
 
 interface Layout {
@@ -29,8 +30,8 @@ const fixed = (name: string, at: Pt, ...paths: PathDef[]): Layout => ({ name, pa
 
 // Deset základních rozložení; oblasti je střídají zrcadlené a upravené.
 const layouts: ((v: number) => Layout)[] = [
-  (v) => fixed('Ulita', [640, 390], spiral(640, 385, 560 - v * 6, 300, 0.45, 1.7, Math.PI, 1)),
-  (v) => fixed('Vlnky', [640, 610], snake([105, 205 + v * 2, 305 + v * 4], 130, 1140, 12 + v * 3)),
+  (v) => fixed('Had', [640, 390], spiral(640, 385, 560 - v * 6, 300, 0.45, 1.7, Math.PI, 1)),
+  (v) => fixed('Stezka', [640, 610], snake([105, 205 + v * 2, 305 + v * 4], 130, 1140, 12 + v * 3)),
   (v) =>
     fixed('Podkova', [640, 385], free([
       [-60, 660], [150, 630], [110, 380], [150, 150 - v * 3], [400, 95], [640, 90], [880, 95], [1130, 150 - v * 3],
@@ -46,13 +47,13 @@ const layouts: ((v: number) => Layout)[] = [
     ])],
   }),
   (v) => ({
-    name: 'Posuvná lagunou',
+    name: 'Posuvná stezka',
     type: 'slideX',
     at: [[120, 660], [1160, 660]],
     paths: [snake([100, 190 + v * 2, 280 + v * 4, 370 + v * 6], 150, 1120, v * 4)],
   }),
   (v) =>
-    fixed('Dva proudy', [640, 390],
+    fixed('Dvě řeky', [640, 390],
       free([[-60, 130], [220, 90], [640, 130 + v * 5], [1060, 90], [1180, 210], [1100, 300], [900, 250], [640, 260], [430, 250]]),
       free([[1340, 650], [1060, 690], [640, 650 - v * 5], [220, 690], [100, 570], [180, 480], [380, 530], [640, 520], [850, 530]]),
     ),
@@ -62,7 +63,7 @@ const layouts: ((v: number) => Layout)[] = [
       [960, 160], [780, 170], [620, 390], [460, 610], [260, 660], [130, 560 + v * 3], [180, 420], [330, 390],
     ]))),
   (v) => ({
-    name: 'Příboj',
+    name: 'Vodopád',
     type: 'slideY',
     at: [[1190, 130], [1190, 650]],
     paths: [free([
@@ -91,7 +92,7 @@ const ORDER = [
   [8, 5, 6, 7, 3, 9, 4, 2, 0, 8],
 ];
 
-const SUFFIX = ['u útesu', 'za úsvitu', 'mezi korály', 'u mola', 'v proudu', 'v šeru', 'u ruin', 'na mělčině', 'v hlubině', 'před chrámem'];
+const SUFFIX = ['u brány', 'za úsvitu', 'mezi liánami', 'u studny', 'v dešti', 'v šeru', 'u ruin', 'na nádvoří', 'v podzemí', 'před chrámem'];
 
 function make(zone: number, i: number): LevelDef {
   const n = zone * 10 + i;
@@ -129,12 +130,12 @@ function make(zone: number, i: number): LevelDef {
 
 const BOSSES: [string, number, number, number][] = [
   // jméno, životy, štíty, rozkyv
-  ['Krab Klepetáč', 14, 0, 220],
-  ['Úhoř Blesk', 17, 1, 300],
-  ['Medúza Mlha', 20, 2, 260],
-  ['Chobotnice Inkoustka', 23, 2, 330],
-  ['Ohnivý ďas', 26, 3, 340],
-  ['Strážce hlubin', 30, 3, 380],
+  ['Maska mechu', 14, 0, 220],
+  ['Maska lián', 17, 1, 300],
+  ['Maska deště', 20, 2, 260],
+  ['Maska jeskyně', 23, 2, 330],
+  ['Maska ohně', 26, 3, 340],
+  ['Zlatý strážce', 30, 3, 380],
 ];
 
 function bossLevel(zone: number): LevelDef {

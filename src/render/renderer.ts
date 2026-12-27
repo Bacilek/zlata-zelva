@@ -5,7 +5,8 @@ import { makeBackground, makeTunnels } from './scenery';
 import { drawAbyss, drawBoss, drawPedestal, drawTurtle } from './characters';
 
 interface Particle { x: number; y: number; vx: number; vy: number; t: number; color: string; size: number }
-interface Floater { x: number; y: number; t: number; text: string; big: boolean }
+interface Floater { x: number; y: number; t: number; age: number; text: string; big: boolean }
+interface Ring { x: number; y: number; t: number; r: number; color: string }
 
 export interface Hud {
   title: string;
@@ -18,6 +19,8 @@ export class Renderer {
   private tunnels: HTMLCanvasElement;
   private particles: Particle[] = [];
   private floaters: Floater[] = [];
+  private rings: Ring[] = [];
+  private shakePower = 8;
   private time = 0;
   private recoil = 0;
   private shake = 0;
@@ -29,13 +32,22 @@ export class Renderer {
 
   handle(e: GameEvent): void {
     if (e.type === 'shoot') this.recoil = 1;
-    if (e.type === 'match') this.burst(e.x, e.y, e.color! < 0 ? '#aaa' : COLORS[e.color!], 9);
+    if (e.type === 'match') {
+      const color = e.color! < 0 ? '#aaa' : COLORS[e.color!] ?? '#fff';
+      this.burst(e.x, e.y, color, 11);
+      this.rings.push({ x: e.x, y: e.y, t: 0.28, r: 14, color });
+    }
+    if (e.type === 'shoot') this.rings.push({ x: e.x, y: e.y, t: 0.18, r: 44, color: '#ffe9a0' });
+    if (e.type === 'clack') this.burst(e.x, e.y, '#e8dcb4', 6);
     if (e.type === 'coin' || e.type === 'bosshit') this.burst(e.x, e.y, '#ffe27a', 18);
     if (e.type === 'shield') this.burst(e.x, e.y, '#9fe8ff', 8);
-    if (e.type === 'combo' || e.type === 'stun' || (e.type === 'power' && e.text === 'Výbuch')) this.shake = 0.25;
+    if (e.type === 'combo' || e.type === 'stun' || e.type === 'zuma' || (e.type === 'power' && e.text === 'Výbuch')) {
+      this.shake = 0.25;
+      this.shakePower = 8 + Math.min(e.n ?? 1, 6) * 2;
+    }
     if (e.text && e.type !== 'match') {
       const big = e.type === 'zuma' || e.type === 'wave' || e.type === 'combo';
-      this.floaters.push({ x: Math.max(120, Math.min(W - 120, e.x)), y: e.y - (e.type === 'bonus' ? 0 : 26), t: big ? 1.6 : 1.1, text: e.text, big });
+      this.floaters.push({ x: Math.max(120, Math.min(W - 120, e.x)), y: e.y - (e.type === 'bonus' ? 0 : e.type === 'combo' ? 58 : 26), t: big ? 1.6 : 1.1, age: 0, text: e.text, big });
     }
   }
 
@@ -54,7 +66,7 @@ export class Renderer {
     this.recoil = Math.max(0, this.recoil - dt * 8);
     this.shake = Math.max(0, this.shake - dt);
     g.save();
-    if (this.shake > 0) g.translate((Math.random() - 0.5) * 8, (Math.random() - 0.5) * 8);
+    if (this.shake > 0) g.translate((Math.random() - 0.5) * this.shakePower, (Math.random() - 0.5) * this.shakePower);
     g.drawImage(this.bg, 0, 0, W, H);
 
     game.paths.forEach((p) => {
@@ -87,8 +99,31 @@ export class Renderer {
         g.moveTo(s.x, s.y);
         g.lineTo(s.x - s.vx * 0.045, s.y - s.vy * 0.045);
         g.stroke();
-      } else drawBall(g, s.x, s.y, s.color, 0, 0, this.time, s.kind === 'cannon' ? 2 : 1);
+      } else {
+        const color = COLORS[s.color] ?? '#ffffff';
+        g.fillStyle = color;
+        for (let k = 1; k <= 5; k++) {
+          g.globalAlpha = 0.35 - k * 0.055;
+          g.beginPath();
+          g.arc(s.x - s.vx * k * 0.008, s.y - s.vy * k * 0.008, 16 - k * 1.8, 0, Math.PI * 2);
+          g.fill();
+        }
+        g.globalAlpha = 1;
+        drawBall(g, s.x, s.y, s.color, 0, 0, this.time, s.kind === 'cannon' ? 2 : 1);
+      }
     }
+
+    this.rings = this.rings.filter((r) => (r.t -= dt) > 0);
+    for (const r of this.rings) {
+      r.r += 150 * dt;
+      g.globalAlpha = Math.min(1, r.t * 4);
+      g.strokeStyle = r.color;
+      g.lineWidth = 4;
+      g.beginPath();
+      g.arc(r.x, r.y, r.r, 0, Math.PI * 2);
+      g.stroke();
+    }
+    g.globalAlpha = 1;
 
     this.particles = this.particles.filter((p) => (p.t -= dt) > 0);
     for (const p of this.particles) {
@@ -109,8 +144,10 @@ export class Renderer {
     g.lineJoin = 'round';
     for (const f of this.floaters) {
       f.y -= 30 * dt;
+      f.age += dt;
       g.globalAlpha = Math.min(1, f.t * 2.5);
-      g.font = `900 ${f.big ? 42 : 24}px Georgia, serif`;
+      const pop = 1 + Math.max(0, 0.18 - f.age) * 3;
+      g.font = `900 ${Math.round((f.big ? 44 : 25) * pop)}px Georgia, serif`;
       g.strokeStyle = '#3b2503';
       g.lineWidth = 6;
       g.strokeText(f.text, f.x, f.y);
@@ -182,7 +219,7 @@ export class Renderer {
     const game = this.game;
     const { type, at } = game.level.shooter;
     if (type === 'slideX' || type === 'slideY') {
-      g.strokeStyle = 'rgba(233,228,212,.85)';
+      g.strokeStyle = 'rgba(194,180,140,.9)';
       g.lineWidth = 16;
       g.lineCap = 'round';
       g.beginPath();
@@ -208,8 +245,10 @@ export class Renderer {
   private drawHud(hud: Hud): void {
     const g = this.g;
     const game = this.game;
-    g.fillStyle = 'rgba(4,22,34,.72)';
+    g.fillStyle = 'rgba(38,26,10,.88)';
     g.fillRect(0, 0, W, 44);
+    g.fillStyle = '#c99a2e';
+    g.fillRect(0, 44, W, 3);
     g.textBaseline = 'middle';
     g.fillStyle = '#fff3c4';
     g.font = 'bold 20px Georgia, serif';
@@ -222,7 +261,7 @@ export class Renderer {
     const x = 420;
     const w = 320;
     const bar = (value: number, color: string, label: string) => {
-      g.fillStyle = '#10323f';
+      g.fillStyle = '#17100a';
       g.fillRect(x, 10, w, 24);
       g.fillStyle = color;
       g.fillRect(x, 10, w * value, 24);
@@ -243,11 +282,11 @@ export class Renderer {
 
     // krunýřová vlna
     const ready = game.wave >= CFG.waveNeed;
-    g.fillStyle = '#10323f';
+    g.fillStyle = '#17100a';
     g.fillRect(755, 10, 150, 24);
-    g.fillStyle = ready ? '#1fae97' : '#2b6a63';
+    g.fillStyle = ready ? '#2f9e5a' : '#3f6a3a';
     g.fillRect(755, 10, 150 * Math.min(1, game.wave / CFG.waveNeed), 24);
-    g.strokeStyle = ready && Math.sin(this.time * 7) > 0 ? '#ffffff' : '#59a89c';
+    g.strokeStyle = ready && Math.sin(this.time * 7) > 0 ? '#ffffff' : '#c9b47a';
     g.strokeRect(755, 10, 150, 24);
     g.fillStyle = '#fff';
     g.textAlign = 'center';

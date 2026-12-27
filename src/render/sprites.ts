@@ -47,13 +47,19 @@ function symbol(g: CanvasRenderingContext2D, color: number, r: number): void {
 
 function sphere(g: CanvasRenderingContext2D, light: string, dark: string): void {
   const grad = g.createRadialGradient(-R * 0.35, -R * 0.4, R * 0.1, 0, 0, R);
-  grad.addColorStop(0, '#ffffff');
-  grad.addColorStop(0.28, light);
+  grad.addColorStop(0, '#fffbe8');
+  grad.addColorStop(0.18, light);
+  grad.addColorStop(0.62, light);
   grad.addColorStop(1, dark);
   g.fillStyle = grad;
   g.beginPath();
   g.arc(0, 0, R, 0, Math.PI * 2);
   g.fill();
+  g.strokeStyle = 'rgba(0,0,0,.55)';
+  g.lineWidth = 1.5;
+  g.beginPath();
+  g.arc(0, 0, R - 0.75, 0, Math.PI * 2);
+  g.stroke();
 }
 
 const SCALE = 2;
@@ -84,7 +90,7 @@ export function drawBall(g: CanvasRenderingContext2D, x: number, y: number, colo
   g.save();
   g.translate(x, y);
   g.scale(scale, scale);
-  g.fillStyle = 'rgba(0,20,30,.3)';
+  g.fillStyle = 'rgba(0,0,0,.38)';
   g.beginPath();
   g.ellipse(3, 6, R * 0.95, R * 0.8, 0, 0, Math.PI * 2);
   g.fill();
@@ -108,14 +114,32 @@ export function drawBall(g: CanvasRenderingContext2D, x: number, y: number, colo
     g.arc(0, 0, R - 0.5, 0, Math.PI * 2);
     g.clip();
     g.rotate(angle);
-    for (const phase of [roll / R, roll / R + Math.PI]) {
+    // žilky v kameni se valí spolu se znakem, aby bylo vidět kutálení
+    for (let k = 0; k < 4; k++) {
+      const phase = roll / R + (k * Math.PI) / 2 + Math.PI / 4;
+      const depth = Math.cos(phase);
+      if (depth <= 0.05) continue;
+      const x = Math.sin(phase) * R;
+      g.strokeStyle = k % 2 ? 'rgba(0,0,0,.3)' : 'rgba(255,255,255,.35)';
+      g.lineWidth = 3 * depth;
+      g.beginPath();
+      g.moveTo(x - 2, -R);
+      g.quadraticCurveTo(x + (k % 2 ? 7 : -7) * depth, 0, x + 2, R);
+      g.stroke();
+    }
+    for (const phase of [0, 1, 2].map((k) => roll / R + (k * Math.PI * 2) / 3)) {
       const depth = Math.cos(phase);
       if (depth <= 0.05) continue;
       g.save();
       g.translate(Math.sin(phase) * R * 0.85, 0);
       g.scale(depth, 1);
-      g.fillStyle = color === 5 ? 'rgba(60,80,100,.75)' : 'rgba(255,255,255,.72)';
-      symbol(g, color, R * 0.52);
+      // vyrytý znak: tmavá hrana a světlá výplň
+      g.translate(1.2, 1.4);
+      g.fillStyle = 'rgba(0,0,0,.5)';
+      symbol(g, color, R * 0.48);
+      g.translate(-1.2, -1.4);
+      g.fillStyle = color === 5 ? '#5b6c7c' : 'rgba(255,248,222,.88)';
+      symbol(g, color, R * 0.48);
       g.restore();
     }
   }

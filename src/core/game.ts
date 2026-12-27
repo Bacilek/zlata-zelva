@@ -24,7 +24,7 @@ export interface Shot {
 export interface GameEvent {
   type:
     | 'shoot' | 'insert' | 'match' | 'combo' | 'power' | 'coin' | 'gap' | 'series' | 'swap'
-    | 'jump' | 'zuma' | 'win' | 'danger' | 'lose' | 'bosshit' | 'shield' | 'stun' | 'wave' | 'bonus';
+    | 'clack' | 'roll' | 'jump' | 'zuma' | 'win' | 'danger' | 'lose' | 'bosshit' | 'shield' | 'stun' | 'wave' | 'bonus';
   x: number;
   y: number;
   color?: number;
@@ -97,6 +97,7 @@ export class Game {
   private coinT: number = CFG.coinEvery;
   private shotId = 1;
   private introDone: boolean[] = [];
+  private rollStep = 0;
   private dangerT = 0;
 
   constructor(readonly level: LevelDef, readonly opts: Options) {
@@ -246,10 +247,18 @@ export class Game {
   private updateChain(c: Chain, i: number, dt: number): void {
     const len = this.paths[i].length;
     const front = c.balls[0]?.s ?? 0;
-    let speed = this.level.speed * (this.opts.speedMul ?? 1);
+    let speed = this.level.speed * CFG.speedScale * (this.opts.speedMul ?? 1);
     if (!this.introDone[i]) {
       if (front >= len * CFG.introFill) this.introDone[i] = true;
-      else speed = CFG.introSpeed;
+      else {
+        speed = CFG.introSpeed;
+        // klapání koulí při úvodním nájezdu
+        const step = Math.floor(front / (D * 1.5));
+        if (i === 0 && step > this.rollStep) {
+          this.rollStep = step;
+          this.emit({ type: 'roll', x: 0, y: 0, n: step });
+        }
+      }
     } else {
       const d = front / len;
       if (d > CFG.dangerFrom) {
@@ -259,6 +268,11 @@ export class Game {
     }
     const merges = c.update(dt, speed, this.reverseT > 0);
     for (const m of merges) {
+      const hit = c.balls.find((b) => b.id === m.frontId);
+      if (hit) {
+        const p = this.paths[i].posAt(hit.s);
+        this.emit({ type: 'clack', x: p.x, y: p.y });
+      }
       if (!m.pulled) continue;
       const k = c.balls.findIndex((b) => b.id === m.frontId);
       if (k < 0 || !c.balls[k + 1] || c.balls[k].color !== c.balls[k + 1].color) continue;
